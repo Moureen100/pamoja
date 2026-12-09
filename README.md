@@ -153,19 +153,18 @@ waitress-serve --port=4000 --call app:create_app
 
 ### Netlify frontend + separate backend
 Netlify serves the static website, but it does not run this Flask API or preserve its SQLite database. Deploy
-the Flask backend to a Python host with persistent storage, then configure these environment variables:
+the Flask backend to a Python host with persistent storage. The root `netlify.toml` builds the Vite frontend
+from `client/`, sets `VITE_API_URL` to the Render API, and provides the SPA fallback needed by app routes.
 
-- In Netlify, set `VITE_API_URL` to the backend's HTTPS origin (for example, `https://your-api.example.com`),
-  then trigger a new deploy. This is a build-time setting.
 - On the backend host, set `CORS_ORIGINS` to the exact Netlify site origin (for example,
   `https://your-site.netlify.app`). For a Netlify custom domain, include that origin too; separate multiple
-  origins with commas.
+  origins with commas. Redeploy the backend after setting it.
 - Keep `DB_FILE` and `UPLOAD_DIR` on persistent storage and set a stable `JWT_SECRET`. Without persistent
   storage, accounts, groups, messages, seminars and uploaded videos can disappear when the backend restarts
   or redeploys.
 
-Use the backend's URL without a trailing slash for `VITE_API_URL`. Rebuild/redeploy the frontend after changing
-it. Do not put database credentials or `JWT_SECRET` in Netlify's frontend variables.
+If the backend URL changes, update `VITE_API_URL` in `netlify.toml` and redeploy the frontend. Do not put
+database credentials or `JWT_SECRET` in the frontend.
 
 ## If something goes wrong
 - **"python is not recognised":** reinstall Python and tick "Add python.exe to PATH", then reopen the window.

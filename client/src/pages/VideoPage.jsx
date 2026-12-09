@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { api, timeAgo } from '../lib/api.js'
+import { api, serverUrl, timeAgo } from '../lib/api.js'
 import { useAuth } from '../AuthContext.jsx'
 import Icon from '../components/Icon.jsx'
 import ShareButton from '../components/ShareButton.jsx'
@@ -32,7 +32,7 @@ export default function VideoPage() {
     <div className="page page-narrow">
       <Link to="/videos" className="back">&larr; All videos</Link>
       <article className="card video-detail">
-        <video src={v.url} controls playsInline preload="metadata" />
+        <video src={serverUrl(v.url)} controls playsInline preload="metadata" />
         <div className="video-body">
           <h1>{v.title}</h1>
           <p className="muted">Shared by {v.username}{v.country ? ` · ${v.country}` : ''} · {timeAgo(v.createdAt)}</p>

@@ -31,6 +31,7 @@ def create_app(overrides=None):
         UPLOAD_DIR=os.environ.get("UPLOAD_DIR") or str(BASE / "uploads"),
         FRONTEND_DIR=os.environ.get("FRONTEND_DIR") or str(ROOT / "site"),
         BRAND_SLUG=os.environ.get("BRAND_SLUG", "Pamoja"),
+        CORS_ORIGINS=os.environ.get("CORS_ORIGINS", ""),
         MAX_VIDEO_MB=max_mb,
         MAX_CONTENT_LENGTH=(max_mb + 2) * 1024 * 1024,
         SECRET=os.environ.get("JWT_SECRET"),
@@ -52,6 +53,18 @@ def create_app(overrides=None):
         resp.headers["X-Content-Type-Options"] = "nosniff"
         if request.path.startswith("/api/"):
             resp.headers["Cache-Control"] = "no-store"
+        origin = request.headers.get("Origin")
+        configured_origins = app.config["CORS_ORIGINS"]
+        if isinstance(configured_origins, str):
+            configured_origins = configured_origins.split(",")
+        allowed_origins = {str(value).strip().rstrip("/") for value in configured_origins if str(value).strip()}
+        if origin and origin.rstrip("/") in allowed_origins and (
+            request.path.startswith("/api/") or request.path.startswith("/uploads/")
+        ):
+            resp.headers["Access-Control-Allow-Origin"] = origin
+            resp.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
+            resp.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type"
+            resp.headers.add("Vary", "Origin")
         return resp
 
     # ---- errors always come back as JSON for the API ----

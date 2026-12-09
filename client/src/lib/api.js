@@ -1,4 +1,7 @@
 const TOKEN_KEY = 'ccc_token'
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+
+export const serverUrl = (path) => `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`
 
 export const getToken = () => {
   try { return localStorage.getItem(TOKEN_KEY) } catch { return null }
@@ -12,7 +15,7 @@ async function request(path, { method = 'GET', body } = {}) {
   const token = getToken()
   if (token) headers.Authorization = `Bearer ${token}`
   if (body) headers['Content-Type'] = 'application/json'
-  const res = await fetch(`/api${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined })
+  const res = await fetch(serverUrl(`/api${path}`), { method, headers, body: body ? JSON.stringify(body) : undefined })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
     const err = new Error(data.error || 'Something went wrong')
@@ -33,7 +36,7 @@ export const api = {
 export function uploadVideo(formData, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('POST', '/api/videos')
+    xhr.open('POST', serverUrl('/api/videos'))
     const token = getToken()
     if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`)
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100))

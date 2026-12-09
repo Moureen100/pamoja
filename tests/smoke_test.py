@@ -16,6 +16,7 @@ app = create_app({
     "SECRET": "test-secret",
     "MAX_VIDEO_MB": 1,
     "MAX_CONTENT_LENGTH": 3 * 1024 * 1024,
+    "CORS_ORIGINS": ["https://pamoja-demo.netlify.app"],
 })
 c = app.test_client()
 passed = 0
@@ -55,6 +56,14 @@ check("wrong password rejected", c.post("/api/auth/login", json={"username": "Su
 check("/me works with token", call("get", "/api/auth/me", t1).get_json()["user"]["username"] == "Sunrise92")
 check("no token is 401", c.get("/api/auth/me").status_code == 401)
 check("garbage token is 401", call("get", "/api/auth/me", "garbage").status_code == 401)
+preflight = c.options("/api/conditions", headers={
+    "Origin": "https://pamoja-demo.netlify.app",
+    "Access-Control-Request-Method": "GET",
+    "Access-Control-Request-Headers": "authorization",
+})
+check("configured frontend origin can make API requests", preflight.headers.get("Access-Control-Allow-Origin") == "https://pamoja-demo.netlify.app")
+blocked_origin = c.get("/api/conditions", headers={"Origin": "https://untrusted.example"})
+check("unconfigured frontend origin is not allowed", "Access-Control-Allow-Origin" not in blocked_origin.headers)
 
 # ---------- groups ----------
 groups = c.get("/api/groups").get_json()

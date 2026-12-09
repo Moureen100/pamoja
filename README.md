@@ -151,6 +151,22 @@ waitress-serve --port=4000 --call app:create_app
 - Use HTTPS (your host usually provides it) and set `JWT_SECRET`.
 - If you outgrow one server: move uploads to cloud storage (S3, Cloudflare R2) and the database to PostgreSQL.
 
+### Netlify frontend + separate backend
+Netlify serves the static website, but it does not run this Flask API or preserve its SQLite database. Deploy
+the Flask backend to a Python host with persistent storage, then configure these environment variables:
+
+- In Netlify, set `VITE_API_URL` to the backend's HTTPS origin (for example, `https://your-api.example.com`),
+  then trigger a new deploy. This is a build-time setting.
+- On the backend host, set `CORS_ORIGINS` to the exact Netlify site origin (for example,
+  `https://your-site.netlify.app`). For a Netlify custom domain, include that origin too; separate multiple
+  origins with commas.
+- Keep `DB_FILE` and `UPLOAD_DIR` on persistent storage and set a stable `JWT_SECRET`. Without persistent
+  storage, accounts, groups, messages, seminars and uploaded videos can disappear when the backend restarts
+  or redeploys.
+
+Use the backend's URL without a trailing slash for `VITE_API_URL`. Rebuild/redeploy the frontend after changing
+it. Do not put database credentials or `JWT_SECRET` in Netlify's frontend variables.
+
 ## If something goes wrong
 - **"python is not recognised":** reinstall Python and tick "Add python.exe to PATH", then reopen the window.
   On Windows you can also try `py` instead of `python`.

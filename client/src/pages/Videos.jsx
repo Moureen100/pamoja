@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { api, uploadVideo, timeAgo } from '../lib/api.js'
+import { api, serverUrl, uploadVideo, timeAgo } from '../lib/api.js'
 import { useAuth } from '../AuthContext.jsx'
 import Icon from '../components/Icon.jsx'
 import ReportDialog from '../components/ReportDialog.jsx'
@@ -90,7 +90,7 @@ export default function Videos() {
       <div className="card-grid">
         {videos?.map((v) => (
           <article key={v.id} className={`card video-card ${toneFor(v.conditionId || 'all')}`}>
-            <video src={v.url} controls preload="metadata" playsInline />
+            <video src={serverUrl(v.url)} controls preload="metadata" playsInline />
             <div className="video-body">
               <h3><Link to={`/videos/${v.id}`} className="plain-link">{v.title}</Link></h3>
               {v.description && <p className="muted clamp">{v.description}</p>}
